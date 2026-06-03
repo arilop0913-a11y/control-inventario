@@ -1,0 +1,1567 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SaaS Inventario Cloud - Proyecto Universatario</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0284c7',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            800: '#075985',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full text-slate-800 flex flex-col font-sans antialiased">
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+    <!-- PANTALLA DE AUTENTICACIÓN -->
+    <div id="auth-screen" class="min-h-screen flex items-center justify-center bg-slate-100 py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+        <!-- Fondos decorativos -->
+        <div class="absolute -top-40 -left-40 w-80 h-80 bg-primary-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse"></div>
+        <div class="absolute -bottom-40 -right-40 w-96 h-96 bg-indigo-200 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-pulse delay-1000"></div>
+
+        <div class="max-w-md w-full space-y-8 bg-white p-8 rounded-2xl shadow-xl border border-slate-100 relative z-10">
+            <div class="text-center">
+                <div class="inline-flex items-center justify-center p-3 bg-primary-100 text-primary-600 rounded-2xl mb-4">
+                    <!-- Cloud Icon SVG -->
+                    <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                    </svg>
+                </div>
+                <h2 class="text-3xl font-extrabold text-slate-900 tracking-tight">SaaS Inventario Cloud</h2>
+                <p class="mt-2 text-sm text-slate-500">Proyecto de Computación en la Nube</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="mt-8 space-y-6">
+                <div class="space-y-4">
+                    <div>
+                        <label for="login-email" class="block text-sm font-medium text-slate-700">Correo Electrónico</label>
+                        <input id="login-email" name="email" type="email" required class="mt-1 block w-full px-4 py-3 border border-slate-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="correo@ejemplo.com">
+                    </div>
+                    <div>
+                        <label for="login-password" class="block text-sm font-medium text-slate-700">Contraseña</label>
+                        <input id="login-password" name="password" type="password" required class="mt-1 block w-full px-4 py-3 border border-slate-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="••••••••">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-sm">
+                    <button type="button" onclick="showAuthView('recovery')" class="font-medium text-primary-600 hover:text-primary-500 transition-colors">¿Olvidaste tu contraseña?</button>
+                    <button type="button" onclick="showAuthView('signup')" class="font-medium text-primary-600 hover:text-primary-500 transition-colors">Crear una cuenta</button>
+                </div>
+
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all">
+                        Iniciar Sesión
+                    </button>
+                </div>
+            </form>
+
+            <!-- Signup Form (Hidden initially) -->
+            <form id="signup-form" class="mt-8 space-y-6 hidden">
+                <div class="space-y-4">
+                    <div>
+                        <label for="signup-name" class="block text-sm font-medium text-slate-700">Nombre Completo</label>
+                        <input id="signup-name" name="name" type="text" required class="mt-1 block w-full px-4 py-3 border border-slate-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="Juan Pérez">
+                    </div>
+                    <div>
+                        <label for="signup-email" class="block text-sm font-medium text-slate-700">Correo Electrónico</label>
+                        <input id="signup-email" name="email" type="email" required class="mt-1 block w-full px-4 py-3 border border-slate-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="correo@ejemplo.com">
+                    </div>
+                    <div>
+                        <label for="signup-password" class="block text-sm font-medium text-slate-700">Contraseña</label>
+                        <input id="signup-password" name="password" type="password" required class="mt-1 block w-full px-4 py-3 border border-slate-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="Mínimo 6 caracteres">
+                    </div>
+                    <div>
+                        <label for="signup-role" class="block text-sm font-medium text-slate-700">Rol en la Empresa</label>
+                        <select id="signup-role" name="role" required class="mt-1 block w-full px-4 py-3 border border-slate-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm bg-white">
+                            <option value="Administrador">Administrador (CRUD Completo)</option>
+                            <option value="Empleado">Empleado (Consultar y Actualizar Stock)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-sm">
+                    <button type="button" onclick="showAuthView('login')" class="font-medium text-primary-600 hover:text-primary-500 transition-colors">Volver a Inicio de Sesión</button>
+                </div>
+
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-all">
+                        Registrarse
+                    </button>
+                </div>
+            </form>
+
+            <!-- Recovery Form (Hidden initially) -->
+            <form id="recovery-form" class="mt-8 space-y-6 hidden">
+                <div class="space-y-4">
+                    <p class="text-xs text-slate-500 text-center">Ingresa tu correo y te enviaremos las instrucciones de restablecimiento en la nube.</p>
+                    <div>
+                        <label for="recovery-email" class="block text-sm font-medium text-slate-700">Correo Electrónico</label>
+                        <input id="recovery-email" name="email" type="email" required class="mt-1 block w-full px-4 py-3 border border-slate-300 rounded-xl shadow-sm focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="correo@ejemplo.com">
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-sm">
+                    <button type="button" onclick="showAuthView('login')" class="font-medium text-primary-600 hover:text-primary-500 transition-colors">Volver al inicio</button>
+                </div>
+
+                <div>
+                    <button type="submit" class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-semibold text-white bg-primary-600 hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500 transition-all">
+                        Enviar Enlace de Recuperación
+                    </button>
+                </div>
+            </form>
+
+            <!-- BOTONES DE PRUEBA RÁPIDA (Demo Académico) -->
+            <div class="border-t border-slate-200 pt-6">
+                <p class="text-xs font-semibold text-slate-500 text-center uppercase tracking-wider mb-3">Acceso Rápido para Evaluación</p>
+                <div class="grid grid-cols-2 gap-3">
+                    <button onclick="loginAsDemo('Administrador')" class="flex flex-col items-center justify-center p-2 border-2 border-dashed border-primary-300 hover:border-primary-500 hover:bg-primary-50/50 rounded-xl transition-all">
+                        <span class="text-xs font-bold text-primary-700">🔑 Administrador</span>
+                        <span class="text-[10px] text-slate-400">Control total</span>
+                    </button>
+                    <button onclick="loginAsDemo('Empleado')" class="flex flex-col items-center justify-center p-2 border-2 border-dashed border-indigo-300 hover:border-indigo-500 hover:bg-indigo-50/50 rounded-xl transition-all">
+                        <span class="text-xs font-bold text-indigo-700">👤 Empleado</span>
+                        <span class="text-[10px] text-slate-400">Ver y ajustar stock</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Footer con integrantes -->
+            <div class="text-center text-[10px] text-slate-400 border-t border-slate-100 pt-4">
+                Desarrollado para Computación en la Nube
+            </div>
+        </div>
+    </div>
+
+
+    <!-- PANTALLA PRINCIPAL (DASHBOARD COMPLETO) -->
+    <div id="app-screen" class="hidden min-h-screen flex flex-col md:flex-row bg-slate-50">
+        <!-- SIDEBAR DE NAVEGACIÓN -->
+        <aside class="w-full md:w-64 bg-slate-900 text-white flex flex-col shrink-0">
+            <!-- Header Sidebar -->
+            <div class="p-6 border-b border-slate-800 flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                    <span class="p-1.5 bg-primary-600 rounded-lg text-white">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                        </svg>
+                    </span>
+                    <span class="font-bold text-lg tracking-wide">CloudStock</span>
+                </div>
+                <!-- Status Badge -->
+                <div id="cloud-status-indicator" class="flex items-center" title="Sincronizado">
+                    <span class="flex h-3 w-3 relative">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Info Usuario Activo -->
+            <div class="p-4 bg-slate-800/50 m-4 rounded-xl border border-slate-700/50 flex items-center space-x-3">
+                <div class="w-10 h-10 rounded-full bg-primary-500 flex items-center justify-center font-bold text-white shadow" id="user-avatar">
+                    U
+                </div>
+                <div class="overflow-hidden">
+                    <h4 class="font-semibold text-sm text-slate-100 truncate" id="user-display-name">Usuario Demo</h4>
+                    <span class="inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-400/20 text-emerald-300 mt-1" id="user-display-role">
+                        Administrador
+                    </span>
+                </div>
+            </div>
+
+            <!-- Menú de Opciones -->
+            <nav class="flex-1 px-4 space-y-1">
+                <button onclick="switchTab('tab-dashboard')" id="nav-tab-dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl bg-slate-800 text-white font-medium transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2H6a2 2 0 01-2-2v-4zM14 16a2 2 0 012-2h2a2 2 0 012 2v4a2 2 0 01-2 2h-2a2 2 0 01-2-2v-4z" />
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="switchTab('tab-inventario')" id="nav-tab-inventario" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white font-medium transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                    </svg>
+                    <span>Inventario</span>
+                </button>
+                <button onclick="switchTab('tab-reportes')" id="nav-tab-reportes" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white font-medium transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    <span>Reportes</span>
+                </button>
+                <button onclick="switchTab('tab-proyecto')" id="nav-tab-proyecto" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white font-medium transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span>Proyecto & Equipo</span>
+                </button>
+            </nav>
+
+            <!-- Acciones Finales -->
+            <div class="p-4 border-t border-slate-800 space-y-2">
+                <button onclick="handleSignOut()" class="w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-red-950/40 text-red-400 hover:text-red-300 font-semibold transition-colors">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                    </svg>
+                    <span>Cerrar Sesión</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- CONTENIDO PRINCIPAL -->
+        <main class="flex-1 flex flex-col min-w-0 overflow-y-auto">
+            <!-- Barra superior -->
+            <header class="bg-white border-b border-slate-200 px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-800" id="current-tab-title">Dashboard</h1>
+                    <p class="text-xs text-slate-500">Sistema de Control de Inventario en la Nube (SaaS)</p>
+                </div>
+                <!-- Cloud Info Connection Badge -->
+                <div class="flex items-center space-x-2 bg-slate-100 py-1.5 px-3 rounded-full text-xs">
+                    <span id="connection-badge-color" class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+                    <span id="connection-badge-text" class="font-medium text-slate-700">Conectado a Firebase Cloud</span>
+                </div>
+            </header>
+
+            <!-- CONTENIDOS DE LAS PESTAÑAS -->
+            <div class="p-6 flex-1 space-y-6">
+
+                <!-- TAB: DASHBOARD -->
+                <section id="tab-dashboard" class="tab-content space-y-6">
+                    <!-- Cards de Métricas -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                        <!-- Total Productos -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Productos Registrados</span>
+                                <h3 class="text-3xl font-extrabold text-slate-800 mt-1" id="stat-total-products">0</h3>
+                            </div>
+                            <div class="p-3 bg-blue-100 text-blue-600 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
+                                </svg>
+                            </div>
+                        </div>
+                        <!-- Inversión total -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Valor del Inventario</span>
+                                <h3 class="text-3xl font-extrabold text-slate-800 mt-1" id="stat-total-value">$0.00</h3>
+                            </div>
+                            <div class="p-3 bg-emerald-100 text-emerald-600 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M12 14a2 2 0 110-4h4a2 2 0 110 4h-4z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <!-- Productos Agotados -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Sin Stock (Agotados)</span>
+                                <h3 class="text-3xl font-extrabold text-red-600 mt-1" id="stat-out-of-stock">0</h3>
+                            </div>
+                            <div class="p-3 bg-red-100 text-red-600 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+                                </svg>
+                            </div>
+                        </div>
+                        <!-- Bajo Stock -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 flex items-center justify-between shadow-sm">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase">Alertas de Bajo Stock</span>
+                                <h3 class="text-3xl font-extrabold text-amber-600 mt-1" id="stat-low-stock">0</h3>
+                            </div>
+                            <div class="p-3 bg-amber-100 text-amber-600 rounded-xl">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Distribución por Categorías -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-1 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 mb-4 flex items-center justify-between">
+                                    <span>Distribución de Categorías</span>
+                                    <span class="text-xs font-medium text-primary-600 bg-primary-50 px-2 py-1 rounded">Gráfico</span>
+                                </h4>
+                                <div class="space-y-4" id="categories-distribution-container">
+                                    <!-- Dinámico por JS -->
+                                    <p class="text-sm text-slate-400 text-center py-10">No hay productos suficientes.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Panel del Proyecto de Cómputo -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm lg:col-span-2 flex flex-col justify-between">
+                            <div>
+                                <h4 class="font-bold text-slate-800 mb-2">Proyecto Universitario: Computación en la Nube</h4>
+                                <p class="text-sm text-slate-500 mb-4">Plataforma SaaS con alojamiento de datos en tiempo real empleando la arquitectura e infraestructura de Google Cloud Firebase.</p>
+                                
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-150">
+                                        <h5 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Herramientas Nube</h5>
+                                        <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4">
+                                            <li><strong class="text-slate-800">Firebase Auth:</strong> Acceso seguro y cifrado.</li>
+                                            <li><strong class="text-slate-800">Cloud Firestore:</strong> Base de datos NoSQL reactiva.</li>
+                                            <li><strong class="text-slate-800">Firebase Hosting:</strong> Entrega web rápida global.</li>
+                                        </ul>
+                                    </div>
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-150">
+                                        <h5 class="text-xs font-extrabold text-slate-400 uppercase tracking-wider mb-2">Desarrollo local</h5>
+                                        <ul class="text-xs text-slate-600 space-y-1.5 list-disc pl-4">
+                                            <li>Visual Studio Code</li>
+                                            <li>HTML5 / CSS / TailwindCSS</li>
+                                            <li>JavaScript ES6 Modules</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between">
+                                <span class="text-xs font-bold text-slate-400">Equipo de Desarrollo</span>
+                                <button onclick="switchTab('tab-proyecto')" class="text-xs font-semibold text-primary-600 hover:text-primary-700 hover:underline">Ver Integrantes &rarr;</button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: INVENTARIO (TABLA CRUD) -->
+                <section id="tab-inventario" class="tab-content space-y-6 hidden">
+                    <!-- Barra de filtros y Acciones -->
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                        <!-- Controles de búsqueda -->
+                        <div class="flex flex-col sm:flex-row gap-3 flex-1 max-w-2xl">
+                            <div class="relative flex-1">
+                                <span class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-400">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                                    </svg>
+                                </span>
+                                <input type="text" id="search-input" oninput="filterProducts()" class="pl-10 pr-4 py-2.5 w-full border border-slate-300 rounded-xl focus:ring-primary-500 focus:border-primary-500 text-sm" placeholder="Buscar por producto...">
+                            </div>
+                            <select id="category-filter" onchange="filterProducts()" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm bg-white focus:ring-primary-500">
+                                <option value="">Todas las Categorías</option>
+                                <option value="Papelería">Papelería</option>
+                                <option value="Abarrotes">Abarrotes</option>
+                                <option value="Electrónica">Electrónica</option>
+                                <option value="Limpieza">Limpieza</option>
+                            </select>
+                            <select id="stock-filter" onchange="filterProducts()" class="border border-slate-300 rounded-xl px-4 py-2.5 text-sm bg-white focus:ring-primary-500">
+                                <option value="">Todos los Niveles</option>
+                                <option value="normal">Existencias Normales</option>
+                                <option value="bajo">Bajo Stock (Menos de 5)</option>
+                                <option value="agotado">Agotados (0 unidades)</option>
+                            </select>
+                        </div>
+
+                        <!-- Botón Nuevo (Depende del Rol) -->
+                        <div>
+                            <button id="add-product-btn" onclick="openProductModal()" class="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl shadow-sm transition-all text-sm">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+                                </svg>
+                                <span>Nuevo Producto</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tabla de Productos -->
+                    <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase text-slate-500 tracking-wider">
+                                        <th class="px-6 py-4">Producto</th>
+                                        <th class="px-6 py-4">Categoría</th>
+                                        <th class="px-6 py-4">Precio Unitario</th>
+                                        <th class="px-6 py-4">Stock</th>
+                                        <th class="px-6 py-4">Estatus</th>
+                                        <th class="px-6 py-4">Fecha Registro</th>
+                                        <th class="px-6 py-4 text-right">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-100 text-sm" id="products-table-body">
+                                    <!-- Cargado Dinámicamente por JS -->
+                                    <tr>
+                                        <td colspan="7" class="px-6 py-10 text-center text-slate-400">Cargando productos...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: REPORTES -->
+                <section id="tab-reportes" class="tab-content space-y-6 hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Lista de Productos Críticos (Sin stock o Bajo stock) -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+                            <h4 class="font-bold text-slate-800 mb-4 flex items-center justify-between">
+                                <span>Productos en Alerta Crítica</span>
+                                <span class="bg-red-50 text-red-600 text-xs px-2.5 py-1 rounded-full font-bold" id="critical-badge-count">0</span>
+                            </h4>
+                            <div class="space-y-3 max-h-96 overflow-y-auto pr-2" id="critical-products-container">
+                                <!-- Dinámico -->
+                            </div>
+                        </div>
+
+                        <!-- Reportes de Exportación & Acciones Rápidas -->
+                        <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm space-y-6">
+                            <div>
+                                <h4 class="font-bold text-slate-800 mb-2">Exportar Inventario</h4>
+                                <p class="text-sm text-slate-500 mb-4">Genera reportes instantáneos basados en los registros de la nube.</p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <button onclick="exportToJSON()" class="flex items-center justify-center space-x-2 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-all border border-slate-200">
+                                        <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                                        </svg>
+                                        <span>Exportar JSON</span>
+                                    </button>
+                                    <button onclick="simulatePDFPrint()" class="flex items-center justify-center space-x-2 px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold rounded-xl text-sm transition-all border border-slate-200">
+                                        <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                                        </svg>
+                                        <span>Simular Impresión PDF</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <hr class="border-slate-100" />
+
+                            <div>
+                                <h4 class="font-bold text-slate-800 mb-2">Historial Básico de Movimientos</h4>
+                                <div class="bg-slate-50 rounded-xl p-4 text-xs font-mono max-h-52 overflow-y-auto" id="activity-log">
+                                    <!-- Dinámico -->
+                                    <div class="text-slate-400">No se registran movimientos recientes.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB: PROYECTO Y EQUIPO -->
+                <section id="tab-proyecto" class="tab-content space-y-6 hidden">
+                    <div class="max-w-4xl mx-auto bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <!-- Portada banner -->
+                        <div class="bg-gradient-to-r from-slate-900 to-primary-900 p-8 text-white relative">
+                            <h3 class="text-3xl font-extrabold">Sistema de Control de Inventario en la Nube</h3>
+                            <p class="text-primary-200 mt-2">Proyecto de Computación en la Nube | Universidad Veracruzana</p>
+                        </div>
+                        <div class="p-8 space-y-8">
+                            <!-- Objetivos -->
+                            <div>
+                                <h4 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2 mb-3 flex items-center gap-2">
+                                    <span class="p-1 bg-primary-100 rounded text-primary-600">🎯</span>
+                                    <span>Objetivo General</span>
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Desarrollar una aplicación web basada en servicios en la nube para administrar inventarios de pequeños negocios (como papelerías, tiendas de abarrotes y comercios locales) mediante almacenamiento seguro, acceso remoto y autenticación de usuarios bajo el modelo de servicio SaaS.
+                                </p>
+                            </div>
+
+                            <!-- Integrantes -->
+                            <div>
+                                <h4 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2 mb-4 flex items-center gap-2">
+                                    <span class="p-1 bg-indigo-100 rounded text-indigo-600">👥</span>
+                                    <span>Integrantes de Equipo</span>
+                                </h4>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-150 flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center">AA</div>
+                                        <div>
+                                            <p class="font-bold text-sm text-slate-800">Alexander Aburto Mariano</p>
+                                            <p class="text-[10px] text-slate-400">Ingeniería y Desarrollo Cloud</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-150 flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center">AL</div>
+                                        <div>
+                                            <p class="font-bold text-sm text-slate-800">Ariel Lopez Avendaño</p>
+                                            <p class="text-[10px] text-slate-400">Modelado y Arquitectura SaaS</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-150 flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center">LG</div>
+                                        <div>
+                                            <p class="font-bold text-sm text-slate-800">Luis Ángel García Vite</p>
+                                            <p class="text-[10px] text-slate-400">Gestión de Seguridad & Firebase</p>
+                                        </div>
+                                    </div>
+                                    <div class="p-4 bg-slate-50 rounded-xl border border-slate-150 flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full bg-slate-800 text-white font-bold flex items-center justify-center">ML</div>
+                                        <div>
+                                            <p class="font-bold text-sm text-slate-800">Marco Hiram López Escobar</p>
+                                            <p class="text-[10px] text-slate-400">Documentación & Control de Calidad</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Resumen del Problema -->
+                            <div>
+                                <h4 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2 mb-3 flex items-center gap-2">
+                                    <span class="p-1 bg-amber-100 rounded text-amber-600">⚠️</span>
+                                    <span>Problemática Abordada</span>
+                                </h4>
+                                <p class="text-sm text-slate-600 leading-relaxed">
+                                    Los pequeños negocios a menudo llevan el control de sus productos de manera manual o en hojas de cálculo propensas a fallas. Esto causa pérdida de información, errores de stock, carencia de históricos de entradas/salidas y nula portabilidad en tiempo real. La solución SaaS propuesta mitiga estos riesgos mediante la infraestructura robusta y la disponibilidad que Google Cloud Firebase nos provee.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+
+    <!-- MODAL PARA REGISTRAR / EDITAR PRODUCTO -->
+    <div id="product-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden transform transition-all border border-slate-100">
+            <div class="bg-slate-950 p-6 text-white flex items-center justify-between">
+                <h3 class="text-lg font-extrabold" id="modal-product-title">Registrar Nuevo Producto</h3>
+                <button onclick="closeProductModal()" class="text-slate-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="product-form" class="p-6 space-y-4">
+                <input type="hidden" id="modal-product-id">
+                
+                <div>
+                    <label for="modal-product-name" class="block text-sm font-semibold text-slate-700">Nombre del Producto</label>
+                    <input type="text" id="modal-product-name" required class="mt-1 block w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="Ej. Cuaderno Profesional">
+                </div>
+
+                <div>
+                    <label for="modal-product-category" class="block text-sm font-semibold text-slate-700">Categoría</label>
+                    <select id="modal-product-category" required class="mt-1 block w-full px-4 py-2.5 border border-slate-300 rounded-xl bg-white focus:ring-primary-500 focus:border-primary-500 sm:text-sm">
+                        <option value="Papelería">Papelería</option>
+                        <option value="Abarrotes">Abarrotes</option>
+                        <option value="Electrónica">Electrónica</option>
+                        <option value="Limpieza">Limpieza</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label for="modal-product-price" class="block text-sm font-semibold text-slate-700">Precio Unitario ($)</label>
+                        <input type="number" step="0.01" id="modal-product-price" required class="mt-1 block w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="10.50">
+                    </div>
+                    <div>
+                        <label for="modal-product-stock" class="block text-sm font-semibold text-slate-700">Stock Inicial</label>
+                        <input type="number" id="modal-product-stock" required class="mt-1 block w-full px-4 py-2.5 border border-slate-300 rounded-xl focus:ring-primary-500 focus:border-primary-500 sm:text-sm" placeholder="10">
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-700 font-medium hover:bg-slate-50 transition-colors text-sm">Cancelar</button>
+                    <button type="submit" id="modal-submit-btn" class="px-5 py-2.5 bg-primary-600 hover:bg-primary-700 text-white font-semibold rounded-xl shadow-sm transition-all text-sm">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL ACTUALIZACIÓN RÁPIDA DE STOCK (Solo Empleados) -->
+    <div id="stock-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm">
+        <div class="bg-white rounded-2xl w-full max-w-sm shadow-2xl overflow-hidden transform transition-all border border-slate-100">
+            <div class="bg-slate-950 p-6 text-white flex items-center justify-between">
+                <h3 class="text-md font-extrabold">Actualizar Stock</h3>
+                <button onclick="closeStockModal()" class="text-slate-400 hover:text-white transition-colors">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            <form id="stock-form" class="p-6 space-y-4">
+                <input type="hidden" id="stock-product-id">
+                <p class="text-sm font-semibold text-slate-800" id="stock-product-label"></p>
+                
+                <div>
+                    <label for="stock-product-value" class="block text-sm text-slate-500">Cantidad Total de Existencias</label>
+                    <div class="flex items-center space-x-3 mt-2">
+                        <button type="button" onclick="adjustQuickStock(-1)" class="p-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-extrabold">- 1</button>
+                        <input type="number" id="stock-product-value" required class="flex-1 text-center py-2.5 border border-slate-300 rounded-xl text-lg font-bold" min="0">
+                        <button type="button" onclick="adjustQuickStock(1)" class="p-3 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl font-extrabold">+ 1</button>
+                    </div>
+                </div>
+
+                <div class="flex justify-end space-x-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="closeStockModal()" class="px-4 py-2 border border-slate-300 rounded-xl text-slate-700 font-medium hover:bg-slate-50 transition-colors text-sm">Cancelar</button>
+                    <button type="submit" class="px-5 py-2.5 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-xl shadow-sm transition-all text-sm">Actualizar Stock</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <!-- CARGA DE SCRIPTS Y FIREBASE DE MANERA RESILIENTE -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithCustomToken, signInAnonymously, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global state
+        let appId = 'inventario-cloud-app';
+        let db = null;
+        let auth = null;
+        let isFirebaseConnected = false;
+        let currentUser = null;
+        let activeRole = 'Administrador'; // Por defecto, Administrador
+        let cachedProducts = [];
+
+        // Detectar si el entorno provee variables de Firebase válidas
+        const checkFirebaseConfig = () => {
+            try {
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const parsed = JSON.parse(__firebase_config);
+                    if (parsed.apiKey && parsed.projectId) {
+                        return parsed;
+                    }
+                }
+            } catch (e) {
+                console.warn("No se encontró configuración dinámica de Firebase:", e);
+            }
+            return null;
+        };
+
+        const config = checkFirebaseConfig();
+
+        // Inicializar Firebase
+        if (config) {
+            try {
+                const app = initializeApp(config);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                isFirebaseConnected = true;
+                
+                if (typeof __app_id !== 'undefined') {
+                    appId = __app_id;
+                }
+                updateConnectionUI(true);
+            } catch (error) {
+                console.error("Fallo al inicializar Firebase. Entrando en Modo Demo Local.", error);
+                initializeDemoMode();
+            }
+        } else {
+            initializeDemoMode();
+        }
+
+        function updateConnectionUI(connected) {
+            const colorBadge = document.getElementById('connection-badge-color');
+            const textBadge = document.getElementById('connection-badge-text');
+            const iconStatus = document.getElementById('cloud-status-indicator');
+
+            if (connected) {
+                colorBadge?.classList.replace('bg-amber-500', 'bg-emerald-500');
+                if (textBadge) textBadge.innerText = "Conectado a Firebase Cloud";
+                if (iconStatus) iconStatus.title = "Sincronizado con la Nube";
+            } else {
+                colorBadge?.classList.replace('bg-emerald-500', 'bg-amber-500');
+                if (textBadge) textBadge.innerText = "Modo Demo Local (Sin Firebase)";
+                if (iconStatus) iconStatus.title = "Modo Local";
+            }
+        }
+
+        function initializeDemoMode() {
+            isFirebaseConnected = false;
+            updateConnectionUI(false);
+            
+            // Cargar productos por defecto si localstorage está vacío
+            if (!localStorage.getItem('demo_productos')) {
+                const defaultProducts = [
+                    { id: 'p1', nombre: 'Cuaderno Profesional Raya', categoria: 'Papelería', precio: 45.50, stock: 24, fechaRegistro: new Date().toISOString() },
+                    { id: 'p2', nombre: 'Bolígrafo Gel Negro 0.7mm', categoria: 'Papelería', precio: 12.00, stock: 110, fechaRegistro: new Date().toISOString() },
+                    { id: 'p3', nombre: 'Café Soluble Frasco 200g', categoria: 'Abarrotes', precio: 89.00, stock: 0, fechaRegistro: new Date().toISOString() },
+                    { id: 'p4', nombre: 'Jabón Multiusos Líquido 1L', categoria: 'Limpieza', precio: 34.90, stock: 3, fechaRegistro: new Date().toISOString() },
+                    { id: 'p5', nombre: 'Mouse Óptico Inalámbrico', categoria: 'Electrónica', precio: 199.00, stock: 12, fechaRegistro: new Date().toISOString() }
+                ];
+                localStorage.setItem('demo_productos', JSON.stringify(defaultProducts));
+            }
+
+            // Historial por defecto si está vacío
+            if (!localStorage.getItem('demo_historial')) {
+                const defaultHistory = [
+                    `[${new Date().toLocaleTimeString()}] Sistema inicializado en modo Demo.`,
+                    `[${new Date().toLocaleTimeString()}] Productos base cargados localmente.`
+                ];
+                localStorage.setItem('demo_historial', JSON.stringify(defaultHistory));
+            }
+        }
+
+        // ============================================
+        // SISTEMA DE AUTHENTICATION (CONECTADO Y DEMO)
+        // ============================================
+
+        // Listener de Autenticación de Firebase si está conectado
+        if (isFirebaseConnected && auth) {
+            onAuthStateChanged(auth, async (user) => {
+                if (user) {
+                    currentUser = user;
+                    // Consultar perfil de usuario para obtener su rol
+                    try {
+                        const userRef = doc(db, 'artifacts', appId, 'public', 'data', 'usuarios', user.uid);
+                        const userSnap = await getDoc(userRef);
+                        if (userSnap.exists()) {
+                            activeRole = userSnap.data().rol || 'Empleado';
+                            updateUserInfoUI(userSnap.data().nombre, user.email, activeRole);
+                        } else {
+                            // Si no hay perfil registrado, por defecto Administrador
+                            activeRole = 'Administrador';
+                            updateUserInfoUI("Admin Autónomo", user.email, activeRole);
+                        }
+                    } catch (e) {
+                        console.error("Error al obtener rol, usando Administrador por defecto.", e);
+                        activeRole = 'Administrador';
+                        updateUserInfoUI("Usuario Cloud", user.email, activeRole);
+                    }
+                    
+                    showMainApp();
+                    listenProducts();
+                } else {
+                    currentUser = null;
+                    showAuthScreen();
+                }
+            });
+        }
+
+        // Registrar Usuario (Firebase)
+        window.handleSignUpSubmit = async (name, email, password, role) => {
+            if (isFirebaseConnected) {
+                try {
+                    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                    const user = userCredential.user;
+                    
+                    // Almacenar el perfil de usuario con rol en Firestore (Camino público como indica la REGLA 1)
+                    const userProfileRef = doc(db, 'artifacts', appId, 'public', 'data', 'usuarios', user.uid);
+                    await setDoc(userProfileRef, {
+                        idUsuario: user.uid,
+                        nombre: name,
+                        correo: email,
+                        rol: role,
+                        fechaRegistro: new Date().toISOString()
+                    });
+
+                    showToast("Registro exitoso en la nube.", "success");
+                } catch (e) {
+                    showToast("Error en registro: " + e.message, "error");
+                }
+            } else {
+                // Modo Demo
+                const mockUser = {
+                    uid: 'demo-' + Date.now(),
+                    name: name,
+                    email: email,
+                    role: role
+                };
+                localStorage.setItem('demo_active_user', JSON.stringify(mockUser));
+                activeRole = role;
+                updateUserInfoUI(name, email, role);
+                showMainApp();
+                loadLocalProducts();
+                showToast("Acceso como " + role + " (Modo Local).", "success");
+            }
+        };
+
+        // Iniciar Sesión (Firebase)
+        window.handleLoginSubmit = async (email, password) => {
+            if (isFirebaseConnected) {
+                try {
+                    await signInWithEmailAndPassword(auth, email, password);
+                    showToast("Sesión iniciada correctamente.", "success");
+                } catch (e) {
+                    showToast("Error al iniciar sesión: " + e.message, "error");
+                }
+            } else {
+                // Modo Demo Login
+                if (email === 'admin@demo.com' || password === 'admin123') {
+                    loginAsDemo('Administrador');
+                } else if (email === 'empleado@demo.com' || password === 'empleado123') {
+                    loginAsDemo('Empleado');
+                } else {
+                    showToast("En modo demo usa el botón de Acceso Rápido.", "info");
+                }
+            }
+        };
+
+        // Cerrar Sesión
+        window.handleSignOut = async () => {
+            if (isFirebaseConnected) {
+                try {
+                    await signOut(auth);
+                    showToast("Sesión cerrada.", "info");
+                } catch (e) {
+                    showToast("Error al cerrar sesión.", "error");
+                }
+            } else {
+                localStorage.removeItem('demo_active_user');
+                showAuthScreen();
+                showToast("Sesión local cerrada.", "info");
+            }
+        };
+
+        // Acceso Demo Rápido
+        window.loginAsDemo = (role) => {
+            const name = role === 'Administrador' ? "Alexander Aburto (Admin)" : "Ariel Lopez (Empleado)";
+            const email = role === 'Administrador' ? "admin@demo.com" : "empleado@demo.com";
+            
+            if (isFirebaseConnected) {
+                // Si Firebase está conectado, realizamos inicio de sesión anónimo con metadatos mock
+                signInAnonymously(auth).then(async (credential) => {
+                    const uid = credential.user.uid;
+                    activeRole = role;
+                    
+                    const profileRef = doc(db, 'artifacts', appId, 'public', 'data', 'usuarios', uid);
+                    await setDoc(profileRef, {
+                        idUsuario: uid,
+                        nombre: name,
+                        correo: email,
+                        rol: role,
+                        fechaRegistro: new Date().toISOString()
+                    });
+                    
+                    updateUserInfoUI(name, email, role);
+                    showToast(`Conectado como ${role} temporal en Firebase.`, "success");
+                }).catch(err => {
+                    console.error(err);
+                    showToast("Error al conectar anonimamente.", "error");
+                });
+            } else {
+                // Modo Local puro
+                const mockUser = {
+                    uid: 'demo-' + role.toLowerCase(),
+                    name: name,
+                    email: email,
+                    role: role
+                };
+                localStorage.setItem('demo_active_user', JSON.stringify(mockUser));
+                activeRole = role;
+                updateUserInfoUI(name, email, role);
+                showMainApp();
+                loadLocalProducts();
+                showToast(`Acceso Demo como ${role}.`, "success");
+            }
+        };
+
+        // Recuperación de Contraseña
+        window.handleRecoverySubmit = async (email) => {
+            if (isFirebaseConnected) {
+                try {
+                    await sendPasswordResetEmail(auth, email);
+                    showToast("Enlace enviado a tu correo.", "success");
+                    showAuthView('login');
+                } catch (e) {
+                    showToast("Error: " + e.message, "error");
+                }
+            } else {
+                showToast(`[Demo] Correo enviado a ${email} para reestablecer contraseña.`, "success");
+                showAuthView('login');
+            }
+        };
+
+
+        // ============================================
+        // CONTROLADORES DE INTERFAZ & FLUJO
+        // ============================================
+
+        function updateUserInfoUI(name, email, role) {
+            document.getElementById('user-display-name').innerText = name;
+            document.getElementById('user-display-role').innerText = role;
+            
+            // Badge design based on role
+            const roleBadge = document.getElementById('user-display-role');
+            if (role === 'Administrador') {
+                roleBadge.className = "inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-full bg-emerald-400/20 text-emerald-300 mt-1";
+            } else {
+                roleBadge.className = "inline-flex px-2 py-0.5 text-[10px] font-semibold rounded-full bg-indigo-400/20 text-indigo-300 mt-1";
+            }
+
+            // Initials Avatar
+            const avatar = document.getElementById('user-avatar');
+            avatar.innerText = name.split(' ').map(n => n[0]).join('').substring(0,2).toUpperCase();
+
+            // Configurar visibilidad de botones según Rol
+            const addProductBtn = document.getElementById('add-product-btn');
+            if (role === 'Administrador') {
+                addProductBtn.classList.remove('hidden');
+            } else {
+                addProductBtn.classList.add('hidden'); // Solo administradores pueden agregar productos
+            }
+        }
+
+        function showMainApp() {
+            document.getElementById('auth-screen').classList.add('hidden');
+            document.getElementById('app-screen').classList.remove('hidden');
+            switchTab('tab-dashboard');
+        }
+
+        function showAuthScreen() {
+            document.getElementById('auth-screen').classList.remove('hidden');
+            document.getElementById('app-screen').classList.add('hidden');
+        }
+
+        // Navegación por Pestañas
+        window.switchTab = (tabId) => {
+            // Ocultar todas las pestañas
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+            });
+            // Remover estilos activos de todos los botones
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl hover:bg-slate-800 text-slate-400 hover:text-white font-medium transition-colors";
+            });
+
+            // Mostrar pestaña activa
+            document.getElementById(tabId).classList.remove('hidden');
+            
+            // Activar botón correspondiente
+            const activeBtn = document.getElementById(`nav-${tabId}`);
+            if (activeBtn) {
+                activeBtn.className = "nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl bg-slate-800 text-white font-semibold transition-colors";
+            }
+
+            // Modificar título superior de la barra
+            const titles = {
+                'tab-dashboard': 'Resumen general',
+                'tab-inventario': 'Módulo de Inventario',
+                'tab-reportes': 'Reportes & Alertas',
+                'tab-proyecto': 'Información del Proyecto'
+            };
+            document.getElementById('current-tab-title').innerText = titles[tabId] || 'Dashboard';
+        };
+
+
+        // ============================================
+        // CONTROL DE PRODUCTOS (CRUD)
+        // ============================================
+
+        // Firebase Sync Real-Time (REGLA 1, 2, 3)
+        function listenProducts() {
+            if (!isFirebaseConnected || !currentUser) return;
+
+            // Ruta estricta de la regla 1 para datos públicos de la app
+            const productsCollection = collection(db, 'artifacts', appId, 'public', 'data', 'productos');
+            
+            onSnapshot(productsCollection, (snapshot) => {
+                const list = [];
+                snapshot.forEach(docSnap => {
+                    list.push({ id: docSnap.id, ...docSnap.data() });
+                });
+                cachedProducts = list;
+                renderProductsTable(cachedProducts);
+                calculateDashboardMetrics(cachedProducts);
+                renderReports(cachedProducts);
+            }, (error) => {
+                console.error("Error al suscribirse a Firestore: ", error);
+                showToast("Fallo al sincronizar con la nube.", "error");
+            });
+        }
+
+        // Carga de productos locales (Modo Demo)
+        function loadLocalProducts() {
+            const localData = localStorage.getItem('demo_productos');
+            if (localData) {
+                cachedProducts = JSON.parse(localData);
+                renderProductsTable(cachedProducts);
+                calculateDashboardMetrics(cachedProducts);
+                renderReports(cachedProducts);
+            }
+        }
+
+        // Renderizado de la tabla principal
+        function renderProductsTable(products) {
+            const tableBody = document.getElementById('products-table-body');
+            tableBody.innerHTML = '';
+
+            if (products.length === 0) {
+                tableBody.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-10 text-center text-slate-400">
+                            No se encontraron productos registrados.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            products.forEach(prod => {
+                // Estatus de stock
+                let statusBadge = '';
+                const stock = Number(prod.stock);
+                if (stock === 0) {
+                    statusBadge = '<span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-red-100 text-red-700">Agotado</span>';
+                } else if (stock < 5) {
+                    statusBadge = '<span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-amber-100 text-amber-700">Bajo Stock</span>';
+                } else {
+                    statusBadge = '<span class="inline-flex px-2 py-1 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-700">Normal</span>';
+                }
+
+                // Botones según Rol
+                let actionButtons = '';
+                if (activeRole === 'Administrador') {
+                    actionButtons = `
+                        <button onclick="openProductModal('${prod.id}')" class="text-blue-600 hover:text-blue-800 font-semibold text-xs px-2 py-1 bg-blue-50 hover:bg-blue-100 rounded transition-colors mr-1">Editar</button>
+                        <button onclick="deleteProductPrompt('${prod.id}')" class="text-red-600 hover:text-red-800 font-semibold text-xs px-2 py-1 bg-red-50 hover:bg-red-100 rounded transition-colors">Eliminar</button>
+                    `;
+                } else {
+                    // El empleado solo puede actualizar el stock
+                    actionButtons = `
+                        <button onclick="openStockModal('${prod.id}', '${prod.nombre}', ${prod.stock})" class="text-indigo-600 hover:text-indigo-800 font-bold text-xs px-3 py-1 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors">Actualizar Stock</button>
+                    `;
+                }
+
+                const fecha = prod.fechaRegistro ? new Date(prod.fechaRegistro).toLocaleDateString() : 'N/A';
+
+                const row = document.createElement('tr');
+                row.className = "hover:bg-slate-50/50 transition-colors";
+                row.innerHTML = `
+                    <td class="px-6 py-4 font-semibold text-slate-900">${prod.nombre}</td>
+                    <td class="px-6 py-4 text-slate-500">${prod.categoria}</td>
+                    <td class="px-6 py-4 font-mono text-slate-800">$${Number(prod.precio).toFixed(2)}</td>
+                    <td class="px-6 py-4 font-mono font-bold text-slate-800">${prod.stock} u.</td>
+                    <td class="px-6 py-4">${statusBadge}</td>
+                    <td class="px-6 py-4 text-slate-400 text-xs">${fecha}</td>
+                    <td class="px-6 py-4 text-right">${actionButtons}</td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // Búsqueda y Filtros
+        window.filterProducts = () => {
+            const query = document.getElementById('search-input').value.toLowerCase();
+            const category = document.getElementById('category-filter').value;
+            const stockStatus = document.getElementById('stock-filter').value;
+
+            const filtered = cachedProducts.filter(p => {
+                const matchesQuery = p.nombre.toLowerCase().includes(query);
+                const matchesCategory = category === '' || p.categoria === category;
+                
+                let matchesStock = true;
+                const s = Number(p.stock);
+                if (stockStatus === 'normal') matchesStock = s >= 5;
+                else if (stockStatus === 'bajo') matchesStock = s > 0 && s < 5;
+                else if (stockStatus === 'agotado') matchesStock = s === 0;
+
+                return matchesQuery && matchesCategory && matchesStock;
+            });
+
+            renderProductsTable(filtered);
+        };
+
+
+        // GUARDAR / ACTUALIZAR PRODUCTO (CRUD - Administrador)
+        window.handleProductSubmit = async (e) => {
+            e.preventDefault();
+            if (activeRole !== 'Administrador') {
+                showToast("Acción no autorizada para tu rol.", "error");
+                return;
+            }
+
+            const id = document.getElementById('modal-product-id').value;
+            const nombre = document.getElementById('modal-product-name').value;
+            const categoria = document.getElementById('modal-product-category').value;
+            const precio = Number(document.getElementById('modal-product-price').value);
+            const stock = Number(document.getElementById('modal-product-stock').value);
+
+            const productData = {
+                nombre,
+                categoria,
+                precio,
+                stock,
+                fechaRegistro: new Date().toISOString()
+            };
+
+            if (isFirebaseConnected) {
+                try {
+                    if (id) {
+                        // Actualizar
+                        const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'productos', id);
+                        await updateDoc(docRef, productData);
+                        logActivity(`Se actualizó el producto ID: ${id} (${nombre})`);
+                        showToast("Producto actualizado en la nube.", "success");
+                    } else {
+                        // Crear
+                        const colRef = collection(db, 'artifacts', appId, 'public', 'data', 'productos');
+                        const docRef = await addDoc(colRef, productData);
+                        logActivity(`Se registró el producto: ${nombre}`);
+                        showToast("Nuevo producto registrado.", "success");
+                    }
+                    closeProductModal();
+                } catch (e) {
+                    showToast("Error en operación Cloud: " + e.message, "error");
+                }
+            } else {
+                // LocalStorage
+                let localProducts = JSON.parse(localStorage.getItem('demo_productos') || '[]');
+                if (id) {
+                    localProducts = localProducts.map(p => p.id === id ? { ...p, ...productData } : p);
+                    logActivity(`[Demo] Se actualizó el producto: ${nombre}`);
+                    showToast("Producto actualizado localmente.", "success");
+                } else {
+                    const newProd = { id: 'p-' + Date.now(), ...productData };
+                    localProducts.push(newProd);
+                    logActivity(`[Demo] Se creó el producto: ${nombre}`);
+                    showToast("Producto registrado localmente.", "success");
+                }
+                localStorage.setItem('demo_productos', JSON.stringify(localProducts));
+                loadLocalProducts();
+                closeProductModal();
+            }
+        };
+
+        // Eliminar Producto
+        window.deleteProductPrompt = async (id) => {
+            if (activeRole !== 'Administrador') {
+                showToast("Solo administradores pueden eliminar.", "error");
+                return;
+            }
+
+            // Usamos confirmación nativa simulada en interfaz limpia
+            const modalConfirm = confirm("¿Estás seguro de eliminar este producto del inventario de la nube?");
+            if (!modalConfirm) return;
+
+            if (isFirebaseConnected) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'productos', id);
+                    await deleteDoc(docRef);
+                    logActivity(`Se eliminó el producto con ID: ${id}`);
+                    showToast("Producto eliminado de la base de datos.", "success");
+                } catch (e) {
+                    showToast("Error al eliminar: " + e.message, "error");
+                }
+            } else {
+                let localProducts = JSON.parse(localStorage.getItem('demo_productos') || '[]');
+                localProducts = localProducts.filter(p => p.id !== id);
+                localStorage.setItem('demo_productos', JSON.stringify(localProducts));
+                logActivity(`[Demo] Se eliminó el producto con ID: ${id}`);
+                showToast("Producto eliminado localmente.", "success");
+                loadLocalProducts();
+            }
+        };
+
+
+        // ACTUALIZAR STOCK DIRECTAMENTE (Empleado / Admin)
+        window.handleStockSubmit = async (e) => {
+            e.preventDefault();
+            const id = document.getElementById('stock-product-id').value;
+            const nuevoStock = Number(document.getElementById('stock-product-value').value);
+
+            if (isFirebaseConnected) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'productos', id);
+                    await updateDoc(docRef, { stock: nuevoStock });
+                    logActivity(`Se modificó stock de producto ID: ${id} a ${nuevoStock} unidades.`);
+                    showToast("Stock actualizado correctamente.", "success");
+                    closeStockModal();
+                } catch (e) {
+                    showToast("Error al actualizar stock: " + e.message, "error");
+                }
+            } else {
+                let localProducts = JSON.parse(localStorage.getItem('demo_productos') || '[]');
+                localProducts = localProducts.map(p => p.id === id ? { ...p, stock: nuevoStock } : p);
+                localStorage.setItem('demo_productos', JSON.stringify(localProducts));
+                logActivity(`[Demo] Stock de ID: ${id} modificado a ${nuevoStock}`);
+                showToast("Stock actualizado localmente.", "success");
+                loadLocalProducts();
+                closeStockModal();
+            }
+        };
+
+
+        // ============================================
+        // METRICAS & REPORTES (MÓDULO DE REPORTES)
+        // ============================================
+
+        function calculateDashboardMetrics(products) {
+            const total = products.length;
+            let val = 0;
+            let outOfStock = 0;
+            let lowStock = 0;
+
+            const categoryCount = {};
+
+            products.forEach(p => {
+                const s = Number(p.stock);
+                val += Number(p.precio) * s;
+                if (s === 0) outOfStock++;
+                else if (s < 5) lowStock++;
+
+                categoryCount[p.categoria] = (categoryCount[p.categoria] || 0) + 1;
+            });
+
+            document.getElementById('stat-total-products').innerText = total;
+            document.getElementById('stat-total-value').innerText = `$${val.toLocaleString('es-MX', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('stat-out-of-stock').innerText = outOfStock;
+            document.getElementById('stat-low-stock').innerText = lowStock;
+
+            // Renderizar distribución de categorías
+            const distContainer = document.getElementById('categories-distribution-container');
+            distContainer.innerHTML = '';
+            if (total === 0) {
+                distContainer.innerHTML = '<p class="text-sm text-slate-400 text-center py-10">No hay productos suficientes.</p>';
+                return;
+            }
+
+            for (const [cat, count] of Object.entries(categoryCount)) {
+                const percent = Math.round((count / total) * 100);
+                
+                // Color dinámico según categoría
+                let colorClass = 'bg-blue-500';
+                if (cat === 'Papelería') colorClass = 'bg-indigo-500';
+                else if (cat === 'Abarrotes') colorClass = 'bg-amber-500';
+                else if (cat === 'Electrónica') colorClass = 'bg-purple-500';
+                else if (cat === 'Limpieza') colorClass = 'bg-teal-500';
+
+                const catItem = document.createElement('div');
+                catItem.className = "space-y-1.5";
+                catItem.innerHTML = `
+                    <div class="flex items-center justify-between text-xs">
+                        <span class="font-bold text-slate-700">${cat}</span>
+                        <span class="text-slate-400 font-semibold">${count} prod. (${percent}%)</span>
+                    </div>
+                    <div class="w-full bg-slate-100 rounded-full h-2">
+                        <div class="${colorClass} h-2 rounded-full" style="width: ${percent}%"></div>
+                    </div>
+                `;
+                distContainer.appendChild(catItem);
+            }
+        }
+
+        function renderReports(products) {
+            const criticalContainer = document.getElementById('critical-products-container');
+            criticalContainer.innerHTML = '';
+
+            const criticalProducts = products.filter(p => Number(p.stock) < 5);
+            document.getElementById('critical-badge-count').innerText = criticalProducts.length;
+
+            if (criticalProducts.length === 0) {
+                criticalContainer.innerHTML = `
+                    <div class="p-6 bg-slate-50 border border-dashed border-slate-200 rounded-xl text-center text-slate-400 text-xs">
+                        🎉 ¡Excelente! No hay productos con stock crítico en este momento.
+                    </div>
+                `;
+                return;
+            }
+
+            criticalProducts.forEach(prod => {
+                const stock = Number(prod.stock);
+                const isAgotado = stock === 0;
+
+                const card = document.createElement('div');
+                card.className = `p-4 rounded-xl border flex items-center justify-between ${isAgotado ? 'bg-red-50/50 border-red-100' : 'bg-amber-50/50 border-amber-100'}`;
+                card.innerHTML = `
+                    <div>
+                        <h5 class="font-bold text-sm text-slate-800">${prod.nombre}</h5>
+                        <p class="text-xs text-slate-500 mt-0.5">Categoría: ${prod.categoria}</p>
+                    </div>
+                    <div class="text-right">
+                        <span class="inline-block px-2.5 py-1 text-xs font-bold rounded-lg ${isAgotado ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800'}">
+                            ${stock === 0 ? 'Agotado' : `${stock} unidades restantes`}
+                        </span>
+                    </div>
+                `;
+                criticalContainer.appendChild(card);
+            });
+        }
+
+        // Historial de Movimientos
+        function logActivity(text) {
+            const timestamp = new Date().toLocaleTimeString();
+            const logMsg = `[${timestamp}] ${text}`;
+
+            if (isFirebaseConnected) {
+                // Almacenar el historial en Firestore de forma colaborativa
+                const logRef = collection(db, 'artifacts', appId, 'public', 'data', 'historial');
+                addDoc(logRef, {
+                    mensaje: text,
+                    fecha: new Date().toISOString()
+                }).catch(err => console.error("Error al guardar log", err));
+            } else {
+                let logs = JSON.parse(localStorage.getItem('demo_historial') || '[]');
+                logs.unshift(logMsg);
+                // Límite de 20 logs
+                if (logs.length > 20) logs.pop();
+                localStorage.setItem('demo_historial', JSON.stringify(logs));
+                renderActivityLog();
+            }
+        }
+
+        function renderActivityLog() {
+            const logBox = document.getElementById('activity-log');
+            if (isFirebaseConnected) {
+                // Suscribirse a logs de Firestore
+                const logCollection = collection(db, 'artifacts', appId, 'public', 'data', 'historial');
+                onSnapshot(logCollection, (snapshot) => {
+                    const logs = [];
+                    snapshot.forEach(docSnap => {
+                        const data = docSnap.data();
+                        const time = data.fecha ? new Date(data.fecha).toLocaleTimeString() : '';
+                        logs.push(`[${time}] ${data.mensaje}`);
+                    });
+                    logBox.innerHTML = logs.reverse().slice(0, 15).map(l => `<div class="mb-1 py-0.5 border-b border-slate-100/50">${l}</div>`).join('') || "No se registran movimientos en la nube.";
+                }, (error) => console.error(error));
+            } else {
+                const logs = JSON.parse(localStorage.getItem('demo_historial') || '[]');
+                logBox.innerHTML = logs.map(l => `<div class="mb-1 py-0.5 border-b border-slate-100/50">${l}</div>`).join('') || "No se registran movimientos.";
+            }
+        }
+
+
+        // Exportaciones
+        window.exportToJSON = () => {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(cachedProducts, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", "Reporte_Inventario_Nube.json");
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Reporte JSON descargado.", "success");
+        };
+
+        window.simulatePDFPrint = () => {
+            // Abrimos ventana de impresión con un formato elegante y limpio
+            let printContent = `
+                <html>
+                <head>
+                    <title>Reporte de Inventario en la Nube</title>
+                    <style>
+                        body { font-family: sans-serif; color: #333; padding: 40px; }
+                        h1 { color: #0284c7; margin-bottom: 5px; }
+                        p { margin-top: 0; color: #666; font-size: 14px; }
+                        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+                        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                        th { background-color: #f1f5f9; font-weight: bold; }
+                        .total-section { margin-top: 30px; text-align: right; font-weight: bold; font-size: 18px; }
+                    </style>
+                </head>
+                <body>
+                    <h1>SaaS CloudStock - Reporte de Existencias</h1>
+                    <p>Proyecto de Cómputo en la Nube - Generado el ${new Date().toLocaleDateString()} a las ${new Date().toLocaleTimeString()}</p>
+                    <hr>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Producto</th>
+                                <th>Categoría</th>
+                                <th>Precio Unitario</th>
+                                <th>Stock Existente</th>
+                                <th>Valor Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            let totalVal = 0;
+            cachedProducts.forEach(p => {
+                const val = p.precio * p.stock;
+                totalVal += val;
+                printContent += `
+                    <tr>
+                        <td>${p.nombre}</td>
+                        <td>${p.categoria}</td>
+                        <td>$${Number(p.precio).toFixed(2)}</td>
+                        <td>${p.stock} u.</td>
+                        <td>$${val.toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+
+            printContent += `
+                        </tbody>
+                    </table>
+                    <div class="total-section">
+                        Valor Total del Inventario: $${totalVal.toFixed(2)}
+                    </div>
+                </body>
+                </html>
+            `;
+
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(printContent);
+            printWindow.document.close();
+            printWindow.print();
+        };
+
+
+        // ============================================
+        // MODALES CONTROLES
+        // ============================================
+
+        window.openProductModal = (id = null) => {
+            const form = document.getElementById('product-form');
+            form.reset();
+            document.getElementById('modal-product-id').value = id || '';
+            
+            if (id) {
+                document.getElementById('modal-product-title').innerText = "Editar Producto";
+                document.getElementById('modal-submit-btn').innerText = "Guardar Cambios";
+                
+                const product = cachedProducts.find(p => p.id === id);
+                if (product) {
+                    document.getElementById('modal-product-name').value = product.nombre;
+                    document.getElementById('modal-product-category').value = product.categoria;
+                    document.getElementById('modal-product-price').value = product.precio;
+                    document.getElementById('modal-product-stock').value = product.stock;
+                }
+            } else {
+                document.getElementById('modal-product-title').innerText = "Registrar Nuevo Producto";
+                document.getElementById('modal-submit-btn').innerText = "Agregar al Inventario";
+            }
+            document.getElementById('product-modal').classList.remove('hidden');
+        };
+
+        window.closeProductModal = () => {
+            document.getElementById('product-modal').classList.add('hidden');
+        };
+
+        window.openStockModal = (id, name, stock) => {
+            document.getElementById('stock-product-id').value = id;
+            document.getElementById('stock-product-label').innerText = name;
+            document.getElementById('stock-product-value').value = stock;
+            document.getElementById('stock-modal').classList.remove('hidden');
+        };
+
+        window.closeStockModal = () => {
+            document.getElementById('stock-modal').classList.add('hidden');
+        };
+
+        window.adjustQuickStock = (amount) => {
+            const input = document.getElementById('stock-product-value');
+            let current = Number(input.value) || 0;
+            current += amount;
+            if (current < 0) current = 0;
+            input.value = current;
+        };
+
+
+        // ============================================
+        // TOAST NOTIFICATIONS (Sin Browser Alerts)
+        // ============================================
+
+        window.showToast = (msg, type = 'info') => {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            // Colores por tipo
+            let bgClass = 'bg-slate-900';
+            if (type === 'success') bgClass = 'bg-emerald-600';
+            else if (type === 'error') bgClass = 'bg-red-600';
+            else if (type === 'info') bgClass = 'bg-blue-600';
+
+            toast.className = `flex items-center space-x-3 px-4 py-3 rounded-xl shadow-lg text-white text-sm pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0 ${bgClass}`;
+            toast.innerHTML = `
+                <span>${msg}</span>
+            `;
+
+            container.appendChild(toast);
+
+            // Transición entrada
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            // Eliminar después de 3.5 segundos
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+
+        // ============================================
+        // EVENT LISTENERS DE FORMULARIOS
+        // ============================================
+
+        document.getElementById('login-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-password').value;
+            window.handleLoginSubmit(email, pass);
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const pass = document.getElementById('signup-password').value;
+            const role = document.getElementById('signup-role').value;
+            window.handleSignUpSubmit(name, email, pass, role);
+        });
+
+        document.getElementById('recovery-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = document.getElementById('recovery-email').value;
+            window.handleRecoverySubmit(email);
+        });
+
+        document.getElementById('product-form').addEventListener('submit', window.handleProductSubmit);
+        document.getElementById('stock-form').addEventListener('submit', window.handleStockSubmit);
+
+
+        // ============================================
+        // CONTROL DE ACCIONES DE AUTENTICACION DE VISTAS
+        // ============================================
+        window.showAuthView = (view) => {
+            document.getElementById('login-form').classList.add('hidden');
+            document.getElementById('signup-form').classList.add('hidden');
+            document.getElementById('recovery-form').classList.add('hidden');
+
+            if (view === 'login') {
+                document.getElementById('login-form').classList.remove('hidden');
+            } else if (view === 'signup') {
+                document.getElementById('signup-form').classList.remove('hidden');
+            } else if (view === 'recovery') {
+                document.getElementById('recovery-form').classList.remove('hidden');
+            }
+        };
+
+        // Inicialización en base al modo en el que se encuentre la App
+        window.onload = () => {
+            // Si no detectó Firebase, simula estado de sesión local
+            if (!isFirebaseConnected) {
+                const sessionUser = localStorage.getItem('demo_active_user');
+                if (sessionUser) {
+                    const parsed = JSON.parse(sessionUser);
+                    activeRole = parsed.role;
+                    updateUserInfoUI(parsed.name, parsed.email, parsed.role);
+                    showMainApp();
+                    loadLocalProducts();
+                    renderActivityLog();
+                } else {
+                    showAuthScreen();
+                }
+            } else {
+                renderActivityLog();
+            }
+        };
+
+    </script>
+</body>
+</html>
